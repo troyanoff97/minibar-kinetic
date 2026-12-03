@@ -91,6 +91,7 @@ export function Inquiry({
     }
   }
   const digits = businessContacts.whatsapp?.replace(/\D/g, '') ?? '';
+  const hasWhatsApp = /^[1-9]\d{6,14}$/.test(digits);
   return (
     <section id="inquiry" className="inquiry band">
       <div className="wrap form-grid">
@@ -193,19 +194,30 @@ export function Inquiry({
                 Ваше сообщение
                 <textarea ref={output} value={message} readOnly rows={9} />
               </label>
-              <button className="btn light" type="button" onClick={copy}>
-                Скопировать сообщение <Icon name="copy" />
-              </button>
-              {/^[1-9]\d{6,14}$/.test(digits) && (
-                <a
-                  className="btn light"
-                  href={'https://wa.me/' + digits + '?text=' + encodeURIComponent(message)}
-                  target="_blank"
-                  rel="noreferrer"
+              <p>
+                {hasWhatsApp
+                  ? 'Проверьте детали. Откройте WhatsApp и нажмите «Отправить» в чате.'
+                  : 'Проверьте детали и скопируйте текст для переписки.'}
+              </p>
+              <div className="result-actions">
+                {hasWhatsApp && (
+                  <a
+                    className="btn light"
+                    href={'https://wa.me/' + digits + '?text=' + encodeURIComponent(message)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Открыть WhatsApp <Icon name="up" />
+                  </a>
+                )}
+                <button
+                  className={hasWhatsApp ? 'outline' : 'btn light'}
+                  type="button"
+                  onClick={copy}
                 >
-                  Открыть WhatsApp <Icon name="up" />
-                </a>
-              )}
+                  Скопировать сообщение <Icon name="copy" />
+                </button>
+              </div>
               <p role="status">{feedback}</p>
             </motion.div>
           )}

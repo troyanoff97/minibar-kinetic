@@ -986,13 +986,47 @@ h2 em {
   font-size: 23px;
   line-height: 1.25;
 }
+.pour-film {
+  display: grid;
+  grid-template-columns: minmax(200px, .65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  margin-top: clamp(30px, 5vw, 72px);
+  padding-top: clamp(20px, 3vw, 44px);
+  border-top: 1px solid #789393;
+}
+.pour-film h3 {
+  max-width: 8em;
+  margin-top: 0;
+}
+.pour-film p {
+  max-width: 30ch;
+}
+.pour-film small {
+  display: block;
+  margin-top: 14px;
+  color: #e0e3d1;
+}
+.pour-film a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pour-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #172a26;
+}
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
 .gallery img {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4/5;
   object-fit: cover;
   object-position: 50% 65%;
@@ -1185,8 +1219,14 @@ textarea {
 .result p {
   padding: 8px 0;
 }
-.result a {
-  margin-top: 8px;
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 8px;
+}
+.result-actions .outline {
+  background: transparent;
 }
 .foot {
   padding-block: 32px;
@@ -1296,7 +1336,7 @@ textarea {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     gap: 0;
-    padding-block: 27px 32px;
+    padding-block: 18px 32px;
   }
   .hero-title {
     display: block;
@@ -1305,11 +1345,11 @@ textarea {
     font-size: 10px;
   }
   .hero h1 {
-    font-size: clamp(44px, 10vw, 75px);
-    margin: 14px 0 19px;
+    font-size: clamp(34px, 9.8vw, 70px);
+    margin: 10px 0 14px;
     line-height: 0.95;
   }
-  .hero h1 br:nth-of-type(2) {
+  .hero h1 br:first-of-type {
     display: none;
   }
   .hero h1 span,
@@ -1418,6 +1458,13 @@ textarea {
     max-height: 240px;
     width: auto;
   }
+  .pour-film {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .pour-film h3 {
+    max-width: none;
+  }
   .gallery {
     gap: 12px;
     grid-template-columns: repeat(2, 1fr);
@@ -1426,8 +1473,8 @@ textarea {
     grid-column: 1/-1;
   }
   .gallery figure:first-child img {
-    aspect-ratio: 1.2;
-    object-position: 50% 75%;
+    aspect-ratio: 1.08;
+    object-position: 50% 76%;
   }
   .gallery figcaption {
     flex-wrap: wrap;
@@ -1556,6 +1603,17 @@ textarea {
   }
   .birthday {
     padding: 18px;
+  }
+}
+/* Put the offer above the poster when a portrait screen cannot fit both. */
+@media (max-width: 760px) and (orientation: portrait) and (max-height: calc(100vw + 420px)) {
+  .hero-details {
+    grid-row: 2;
+    margin-top: 0;
+  }
+  .poster {
+    grid-row: 3;
+    margin-top: 18px;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 550px) {

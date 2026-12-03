@@ -106,7 +106,11 @@ function Gallery() {
             <img
               loading="lazy"
               {...photoProps(i)}
-              sizes="(max-width:600px) 88vw, 32vw"
+              sizes={
+                i === 0
+                  ? '(max-width:760px) 95vw, (max-width:1467px) 30vw, 425px'
+                  : '(max-width:760px) 47vw, (max-width:1467px) 30vw, 425px'
+              }
               alt={s.alt}
             />
             <figcaption>
@@ -252,8 +256,7 @@ export default function App() {
           <div className="hero-details">
             <p className="slogan">Маленький бар. Большой повод.</p>
             <p className="intro-copy">
-              Пиво от Fire Bat и своя стойка на вашем празднике. Место, где разговоры начинаются
-              сами.
+              Привезём стойку и разливное пиво Fire Bat на ваш праздник.
             </p>
             <div className="hero-offer">
               <div role="group" aria-label="Выбор пакета" className="switch">
@@ -419,6 +422,30 @@ export default function App() {
                 );
               })}
             </div>
+            <figure className="pour-film">
+              <figcaption>
+                <h3>От крана до бокала</h3>
+                <p>Бармен наполняет бокал и закрывает кран, когда поднимается пена.</p>
+                <small>
+                  15 секунд · Без звука<br />
+                  Иллюстрация розлива ·{' '}
+                  <a href="https://mixkit.co/free-stock-video/bartender-serving-beer-from-a-tap-in-a-glass-in-8710/">
+                    Mixkit
+                  </a>
+                </small>
+              </figcaption>
+              <video
+                controls
+                playsInline
+                muted
+                preload="none"
+                width="960"
+                height="540"
+                poster={mediaUrl('video/tap-pour.webp')}
+                src={mediaUrl('video/tap-pour.mp4')}
+                aria-label="Бармен наливает пиво из крана в бокал"
+              />
+            </figure>
           </div>
         </section>
         <Gallery />
@@ -442,7 +469,7 @@ export default function App() {
                 ],
                 [
                   'Согласуйте детали',
-                  'Скопируйте запрос и обсудите с командой доступность даты, площадку и условия выезда.',
+                  'Подготовьте сообщение с деталями вечера. В переписке команда уточнит площадку, условия выезда и подтвердит дату.',
                 ],
               ].map(([t, d], i) => (
                 <div key={t}>

@@ -5,15 +5,15 @@ export interface BusinessContacts {
   email: string | null;
 }
 
-/** No confirmed MINI BAR order channel was supplied. Do not substitute developer contacts. */
+/** Temporary inquiry number approved for this concept. Replace it with the bar’s number at handoff. */
 export const businessContacts: BusinessContacts = {
   phone: null,
-  whatsapp: null,
+  whatsapp: '+77055837474',
   telegram: null,
   email: null,
 };
 
-/** A separately labelled developer credit, never the bar's booking channel. */
+/** Developer credit is maintained independently of the inquiry number. */
 export const developerCredit = {
   name: 'Даниил Троянов',
   phone: '+77055837474',
