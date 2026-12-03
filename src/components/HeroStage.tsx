@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { barSize, canSize, cutout, scenes, sources } from '../data';
 import { mediaUrl } from '../lib/asset';
+import { PhotoDetail } from './PhotoDetail';
 import { Icon } from './Icons';
 
 const decay = (p: number) => (1 - Math.exp(-5.625 * p)) / (1 - Math.exp(-5.625));
@@ -72,6 +73,7 @@ export function HeroStage() {
   const target = useRef(0),
     request = useRef(0);
   const [tone, setTone] = useState(0);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [auto, setAuto] = useState(false),
     [paused, setPaused] = useState(false),
     [focused, setFocused] = useState(false);
@@ -81,6 +83,7 @@ export function HeroStage() {
   const touch = useRef<[number, number] | null>(null);
   async function go(index: number, dir: number, manual = true) {
     if (manual) setAuto(false);
+    setPhotoOpen(false);
     const next = wrap(index),
       seq = ++request.current;
     target.current = next;
@@ -122,17 +125,54 @@ export function HeroStage() {
     return () => clearTimeout(id);
   }, [auto, paused, focused, tab, visible, reduce, frame.seq]);
 
+  useEffect(() => {
+    const art = root.current!.querySelector<HTMLElement>('.art')!;
+    const media = gsap.matchMedia();
+    media.add(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const follow = (event: PointerEvent) => {
+          if (event.pointerType === 'touch') return;
+          const bounds = art.getBoundingClientRect();
+          art.style.setProperty(
+            '--look-x',
+            String((2 * (event.clientX - bounds.left)) / bounds.width - 1),
+          );
+          art.style.setProperty(
+            '--look-y',
+            String((2 * (event.clientY - bounds.top)) / bounds.height - 1),
+          );
+        };
+        const center = () => {
+          art.style.removeProperty('--look-x');
+          art.style.removeProperty('--look-y');
+        };
+        art.addEventListener('pointermove', follow);
+        art.addEventListener('pointerleave', center);
+        return () => {
+          art.removeEventListener('pointermove', follow);
+          art.removeEventListener('pointerleave', center);
+          center();
+        };
+      },
+    );
+    return () => media.revert();
+  }, []);
+
   useLayoutEffect(() => {
     const stage = root.current!;
     const media = gsap.matchMedia();
     let finish = () => {};
+    let settled = false;
     media.add(
       {
         motion: '(prefers-reduced-motion: no-preference)',
         reduced: '(prefers-reduced-motion: reduce)',
       },
       (ctx) => {
+        if (settled) return;
         const reset = () => {
+          settled = true;
           setTone(frame.index);
           setFrame((prev) =>
             prev.seq === frame.seq && prev.from !== -1 ? { ...prev, from: -1 } : prev,
@@ -151,7 +191,9 @@ export function HeroStage() {
           tl.from('.word-back', { xPercent: -105, duration: 1 }, 0.23)
             .from('.word-front', { xPercent: 110, duration: 1 }, 0.3)
             .from('.current .can-object', { y: dist, x: 45, rotation: 8, duration: 0.9 }, 0.4)
-            .from('.current .bar-object', { y: dist, x: -18, duration: 0.9 }, 0.43);
+            .from('.current .bar-object', { y: dist, x: -18, duration: 0.9 }, 0.43)
+            .from('.print-disc', { scale: 0.32, rotation: -25, duration: 0.9 }, 0.25)
+            .from('.brew-stamp', { scale: 1.65, rotation: -12, opacity: 0, duration: 0.32 }, 0.85);
         } else {
           const d = frame.dir;
           tl.to(
@@ -174,9 +216,37 @@ export function HeroStage() {
               { y: dist * d, x: -25 * d, rotation: -2 * d, duration: 0.75 },
               0.15,
             )
+            .fromTo(
+              '.ink-sweep',
+              { scale: 0, opacity: 1 },
+              { scale: 1, duration: 0.36, ease: 'power2.inOut', immediateRender: false },
+              0.37,
+            )
+            .fromTo(
+              '.word-back span',
+              { yPercent: -16 * d, rotation: -4 * d },
+              { yPercent: 0, rotation: 0, stagger: 0.035, duration: 0.42, immediateRender: false },
+              0.34,
+            )
+            .fromTo(
+              '.word-front',
+              { xPercent: 8 * d },
+              { xPercent: 0, duration: 0.46, immediateRender: false },
+              0.35,
+            )
+            .from(
+              '.print-disc',
+              { scale: 0.75, rotation: -18 * d, duration: 0.45, immediateRender: false },
+              0.42,
+            )
             .call(() => setTone(frame.index), [], 0.47);
         }
-        tl.set('.current > div, .word-back, .word-front', { clearProps: 'transform' }).call(reset);
+        tl.set('.ink-sweep', { clearProps: 'transform,opacity' })
+          .set(
+            '.current > div, .word-back, .word-back span, .word-front, .print-disc, .brew-stamp',
+            { clearProps: 'transform,opacity' },
+          )
+          .call(reset);
       },
       stage,
     );
@@ -198,6 +268,7 @@ export function HeroStage() {
       aria-label="Три сцены MINI BAR"
       tabIndex={0}
       onKeyDown={(e) => {
+        if (e.key === 'Escape') setPhotoOpen(false);
         if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
           e.preventDefault();
           const d = e.key === 'ArrowRight' ? 1 : -1;
@@ -230,6 +301,8 @@ export function HeroStage() {
           }
         }}
       >
+        <div className="ink-sweep" data-ink={frame.index} aria-hidden="true" />
+        <div className="print-disc" aria-hidden="true" />
         <div className="screenprint" aria-hidden="true" />
         <div className="plate-line">
           <span className="mono">СЦЕНА 0{tone + 1} / 03</span>
@@ -238,7 +311,9 @@ export function HeroStage() {
           </span>
         </div>
         <div className="word-back" aria-hidden="true">
-          МИНИ
+          {Array.from('МИНИ', (letter, i) => (
+            <span key={i}>{letter}</span>
+          ))}
         </div>
         {frame.from >= 0 && <Objects key={'old' + frame.from} index={frame.from} old />}
         <Objects key={frame.index} index={frame.index} />
@@ -252,6 +327,7 @@ export function HeroStage() {
           <br />
           BREWERY
         </div>
+        <PhotoDetail key={'photo-' + frame.index} index={frame.index} open={photoOpen} />
       </div>
       <div className="scene-footer">
         <div className="scene-caption" aria-live={auto ? 'off' : 'polite'}>
@@ -276,6 +352,19 @@ export function HeroStage() {
         </div>
       </div>
       <div className="scene-tools">
+        <button
+          type="button"
+          className="photo-toggle"
+          aria-controls="photo-spread"
+          aria-pressed={photoOpen}
+          onClick={() => {
+            setAuto(false);
+            setPhotoOpen(!photoOpen);
+          }}
+        >
+          <Icon name={photoOpen ? 'close' : 'focus'} size={17} />
+          {photoOpen ? 'К плакату' : 'Рассмотреть стойку'}
+        </button>
         <div className="dots">
           {scenes.map((s, i) => (
             <button
@@ -292,10 +381,13 @@ export function HeroStage() {
           className="auto"
           disabled={reduce}
           aria-pressed={auto}
-          onClick={() => setAuto(!auto)}
+          onClick={() => {
+            setPhotoOpen(false);
+            setAuto(!auto);
+          }}
         >
           <Icon name={auto ? 'pause' : 'play'} size={13} />
-          {auto ? 'Остановить показ' : 'Автопоказ'}
+          <span>{auto ? 'Остановить показ' : 'Автопоказ'}</span>
         </button>
       </div>
     </div>

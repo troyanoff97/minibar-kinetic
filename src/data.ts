@@ -28,6 +28,18 @@ export const scenes = [
     alt: 'Девушка в платье в горошек сидит на стойке MINI BAR',
   },
 ];
+export function photoProps(index: number) {
+  const { bar } = scenes[index];
+  const width = index === 2 ? 960 : 855;
+  const src = mediaUrl('photos/' + bar + '.webp');
+  return {
+    src,
+    srcSet: mediaUrl('web/' + bar + '-480.webp') + ' 480w, ' + src + ' ' + width + 'w',
+    width,
+    height: 1280,
+  };
+}
+
 export const cutout = (name: string, width: number) =>
   mediaUrl('web/' + name + '-cutout-' + width + '.webp');
 export const sources = (name: string) =>

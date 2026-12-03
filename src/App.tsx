@@ -2,9 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { packages, money, beers, scenes, cutout, sources, promotion, questions } from './data';
+import {
+  packages,
+  money,
+  beers,
+  scenes,
+  photoProps,
+  cutout,
+  sources,
+  promotion,
+  questions,
+} from './data';
 import { mediaUrl } from './lib/asset';
 import { Icon, Logo, Spark } from './components/Icons';
+import { VolumeGlass } from './components/VolumeGlass';
 import { HeroStage } from './components/HeroStage';
 import { Inquiry } from './components/Inquiry';
 import { developerCredit } from './config/business';
@@ -94,19 +105,9 @@ function Gallery() {
           <figure key={s.bar} className="reveal">
             <img
               loading="lazy"
-              src={mediaUrl('photos/' + s.bar + '.webp')}
-              srcSet={
-                mediaUrl('web/' + s.bar + '-480.webp') +
-                ' 480w, ' +
-                mediaUrl('photos/' + s.bar + '.webp') +
-                ' ' +
-                (i === 2 ? '960' : '855') +
-                'w'
-              }
+              {...photoProps(i)}
               sizes="(max-width:600px) 88vw, 32vw"
               alt={s.alt}
-              width={i === 2 ? 960 : 855}
-              height="1280"
             />
             <figcaption>
               <span>0{i + 1} / 03</span> {s.title}
@@ -262,11 +263,14 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className="hero-price">
-                <strong>{money(selected.price)}</strong>
-                <span>
-                  {selected.beerLitres} л <b>·</b> {selected.hours} ч
-                </span>
+              <div className="volume-price">
+                <VolumeGlass litres={selected.beerLitres} />
+                <div className="hero-price">
+                  <strong>{money(selected.price)}</strong>
+                  <span>
+                    {selected.beerLitres} л <b>·</b> {selected.hours} ч
+                  </span>
+                </div>
               </div>
             </div>
             <div className="hero-actions">
@@ -304,13 +308,17 @@ export default function App() {
               <article className={'ticket reveal ' + (pkg === p.id ? 'chosen' : '')} key={p.id}>
                 <div className="ticket-top">
                   <span className="mono">ПАКЕТ {i ? '02' : '01'} / 02</span>
-                  <span className="ticket-state">
-                    {pkg === p.id ? (
-                      <>
-                        <Icon name="check" size={14} /> Выбран
-                      </>
-                    ) : null}
-                  </span>
+                  <motion.button
+                    type="button"
+                    className="ticket-state"
+                    whileTap={{ scale: 0.98 }}
+                    aria-label={'Выбрать пакет ' + p.name}
+                    aria-pressed={pkg === p.id}
+                    onClick={() => choose(p.id)}
+                  >
+                    <Icon name={pkg === p.id ? 'check' : 'plus'} size={15} />
+                    {pkg === p.id ? 'Выбран' : 'Выбрать'}
+                  </motion.button>
                 </div>
                 <div className="ticket-middle">
                   <div>
@@ -327,7 +335,7 @@ export default function App() {
                 </div>
                 <div className="ticket-facts">
                   <span>
-                    <Icon name="mug" /> {p.beerLitres} литров
+                    <VolumeGlass litres={p.beerLitres} /> {p.beerLitres} литров
                   </span>
                   <span>
                     <Icon name="clock" /> {p.hours} часа
@@ -335,25 +343,15 @@ export default function App() {
                 </div>
                 <div className="ticket-bottom">
                   <strong>{money(p.price)}</strong>
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    className="pick"
-                    aria-label={'Выбрать пакет ' + p.name}
-                    aria-pressed={pkg === p.id}
-                    onClick={() => choose(p.id)}
-                  >
-                    {pkg === p.id ? 'Выбрано' : 'Выбрать'}{' '}
-                    <Icon name={pkg === p.id ? 'check' : 'plus'} size={16} />
-                  </motion.button>
+                  <a className="pick" href="#inquiry" onClick={() => choose(p.id)}>
+                    Обсудить {p.name} <Icon name="up" size={16} />
+                  </a>
                 </div>
               </article>
             ))}
           </div>
           <div className="package-note">
             <p>Доставку, состав команды и условия площадки согласуем перед заказом.</p>
-            <a className="text-link" href="#inquiry">
-              Обсудить {selected.name} <Icon name="up" size={16} />
-            </a>
           </div>
           <aside className="birthday">
             <strong className="discount">−{promotion.discountPercent}%</strong>
