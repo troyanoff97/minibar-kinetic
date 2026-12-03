@@ -1,0 +1,77 @@
+{
+  "name": "MINI BAR",
+  "city": "Алматы",
+  "service": "Мобильный бар в аренду",
+  "brewery": "Fire Bat Brewery",
+  "currency": "KZT",
+  "packages": [
+    {
+      "id": "light",
+      "name": "LIGHT",
+      "beerLitres": 30,
+      "hours": 3,
+      "price": 220000,
+      "fullInclusionsConfirmed": false,
+      "description": "Компактный формат на три часа."
+    },
+    {
+      "id": "hard",
+      "name": "HARD",
+      "beerLitres": 50,
+      "hours": 4,
+      "price": 250000,
+      "fullInclusionsConfirmed": false,
+      "description": "Больше объёма и ещё один час."
+    }
+  ],
+  "beers": [
+    {
+      "id": "light-gravity",
+      "name": "Light Gravity",
+      "style": "Lager",
+      "abvPercent": 4.0,
+      "ibu": 10,
+      "originalExtractPercent": 10.0,
+      "originalExtractLabel": "ЭНС",
+      "description": "Лёгкий лагер с высокой карбонизацией и мягкой хмелевой горчинкой.",
+      "availableOnEventDateConfirmed": false
+    },
+    {
+      "id": "vienna-lager",
+      "name": "Vienna Lager",
+      "style": "Viennese Lager",
+      "abvPercent": 4.5,
+      "ibu": 21,
+      "originalExtractPercent": 12.0,
+      "originalExtractLabel": "ЭНС",
+      "description": "Янтарный лагер с насыщенным вкусом. В описании пивоварни — венский светлый солод и чешский хмель.",
+      "availableOnEventDateConfirmed": false
+    }
+  ],
+  "promotion": {
+    "id": "birthday",
+    "label": "Скидка ко дню рождения",
+    "discountPercent": 10,
+    "daysBefore": 3,
+    "daysAfter": 3,
+    "dateRulesConfirmed": false,
+    "termsConfirmed": false,
+    "autoApply": false,
+    "validFrom": null,
+    "validUntil": null,
+    "displayText": "Скидка 10% за 3 дня до дня рождения и 3 дня после. Условия уточняются при согласовании.",
+    "arithmeticExamples": [
+      {
+        "packageId": "light",
+        "basePrice": 220000,
+        "examplePrice": 198000
+      },
+      {
+        "packageId": "hard",
+        "basePrice": 250000,
+        "examplePrice": 225000
+      }
+    ],
+    "exampleDisclaimer": "Арифметические примеры, не автоматически действующий тариф."
+  }
+}
