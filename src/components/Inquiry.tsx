@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { packages, money, type BarPackage } from '../data';
+import { packages, money, birthdayPrice, promotion, type BarPackage } from '../data';
 import { businessContacts } from '../config/business';
 import { Icon, Spark } from './Icons';
 
@@ -72,7 +72,10 @@ export function Inquiry({
           ' ч, ' +
           money(selected.price) +
           '.',
-        birthday ? 'Хочу уточнить применимость скидки ко дню рождения.' : '',
+        birthday
+          ? 'Подскажите, смогу ли я получить цену ' + money(birthdayPrice(selected)) +
+            ' с учётом скидки ко дню рождения?'
+          : '',
         get('comment') ? 'Комментарий: ' + get('comment') : '',
         'Подскажите, свободна ли дата и какие условия выезда?',
       ]
@@ -104,7 +107,8 @@ export function Inquiry({
             <em>встречаемся?</em>
           </h2>
           <p>
-            Расскажите о планах. Мы соберём детали в одно сообщение для обсуждения с командой бара.
+            Выберите пакет по акции и расскажите, где и когда собираетесь. Мы подготовим
+            сообщение{hasWhatsApp ? ' для WhatsApp' : ''} с ценой и деталями вечера.
           </p>
           <p className="form-note">Дату и условия выезда команда подтвердит в переписке.</p>
         </div>
@@ -171,6 +175,12 @@ export function Inquiry({
             />
             Хочу уточнить скидку ко дню рождения
           </label>
+          {birthday && (
+            <p className="birthday-quote" role="status">
+              Если команда подтвердит скидку {promotion.discountPercent}%, цена {selected.name} —{' '}
+              <b>{money(birthdayPrice(selected))}</b>.
+            </p>
+          )}
           {error && (
             <p role="alert" className="error">
               {error}

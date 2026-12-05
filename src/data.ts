@@ -5,6 +5,9 @@ export const { packages, beers, promotion } = content;
 export type BarPackage = (typeof packages)[number];
 export const money = (value: number) => new Intl.NumberFormat('ru-RU').format(value) + ' ₸';
 
+export const birthdayPrice = (pkg: BarPackage) =>
+  Math.round(pkg.price * (100 - promotion.discountPercent) / 100);
+
 export const scenes = [
   {
     title: 'Бар приехал',
@@ -58,7 +61,7 @@ export const questions = [
   ],
   [
     'Как получить скидку ко дню рождения?',
-    'Укажите дату праздника и отметьте скидку в запросе. По акции действует скидка 10% за 3 дня до дня рождения и 3 дня после. Команда подтвердит условия в переписке.',
+    'Укажите дату праздника и отметьте скидку в запросе. Если отмечаете в день рождения, за 3 дня до него или в течение 3 дней после, можно получить ещё 10% скидки от цены по акции. Команда подтвердит условия в переписке.',
   ],
   [
     'Как согласовать выезд и дополнительные часы?',

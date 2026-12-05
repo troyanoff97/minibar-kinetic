@@ -10,18 +10,20 @@
       "name": "LIGHT",
       "beerLitres": 30,
       "hours": 3,
+      "regularPrice": 520000,
       "price": 220000,
       "fullInclusionsConfirmed": false,
-      "description": "Компактный формат на три часа."
+      "description": "Для дня рождения или встречи близких друзей."
     },
     {
       "id": "hard",
       "name": "HARD",
       "beerLitres": 50,
       "hours": 4,
+      "regularPrice": 550000,
       "price": 250000,
       "fullInclusionsConfirmed": false,
-      "description": "Больше объёма и ещё один час."
+      "description": "Для свадьбы или корпоратива, когда хочется продлить вечер."
     }
   ],
   "beers": [

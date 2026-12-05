@@ -4,6 +4,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   packages,
+  type BarPackage,
+  birthdayPrice,
   money,
   beers,
   scenes,
@@ -21,11 +23,24 @@ import { Inquiry } from './components/Inquiry';
 import { developerCredit } from './config/business';
 
 const nav = [
-  ['packages', 'Пакеты'],
+  ['packages', 'Пакеты и акции'],
   ['beer', 'Пиво'],
   ['atmosphere', 'Атмосфера'],
   ['faq', 'Вопросы'],
 ];
+function PackagePrice({ pkg }: { pkg: BarPackage }) {
+  return (
+    <div className="promo-price">
+      <s>
+        <span className="visually-hidden">Цена без акции </span>
+        {money(pkg.regularPrice)}
+      </s>
+      <span className="visually-hidden">Цена по акции </span>
+      <strong>{money(pkg.price)}</strong>
+    </div>
+  );
+}
+
 function Header() {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -243,8 +258,8 @@ export default function App() {
       <main id="main">
         <section className="hero wrap" id="hero">
           <div className="hero-title">
-            <span className="location">
-              <Icon name="pin" size={15} /> Алматы, Казахстан
+            <span className="kicker saving">
+              <Spark /> Выгода {money(selected.regularPrice - selected.price)} на аренде
             </span>
             <h1>
               Выездной <br />
@@ -268,8 +283,8 @@ export default function App() {
               </div>
               <div className="volume-price">
                 <VolumeGlass litres={selected.beerLitres} />
-                <div className="hero-price">
-                  <strong>{money(selected.price)}</strong>
+                <div className="hero-price" aria-live="polite" aria-atomic="true">
+                  <PackagePrice pkg={selected} />
                   <span>
                     {selected.beerLitres} л <b>·</b> {selected.hours} ч
                   </span>
@@ -278,10 +293,10 @@ export default function App() {
             </div>
             <div className="hero-actions">
               <a href="#inquiry" className="btn red">
-                Обсудить мероприятие <Icon name="up" size={17} />
+                Уточнить дату <Icon name="up" size={17} />
               </a>
               <a href="#packages" className="text-link">
-                Выбрать пакет <Icon name="down" size={15} />
+                Пакеты и акции <Icon name="down" size={15} />
               </a>
             </div>
           </div>
@@ -302,15 +317,19 @@ export default function App() {
           </span>
           <div className="section-head">
             <h2>
-              Выберите <em>масштаб.</em>
+              Два пакета <em>по акции.</em>
             </h2>
-            <p>Два формата вечера. Выберите, сколько пива и времени нужно вашей компании.</p>
+            <p>
+              В HARD на {packages[1].beerLitres - packages[0].beerLitres} литров больше пива
+              и на час больше времени для тостов. Разница с LIGHT —{' '}
+              {money(packages[1].price - packages[0].price)}.
+            </p>
           </div>
           <div className="tickets">
-            {packages.map((p, i) => (
+            {packages.map((p) => (
               <article className={'ticket reveal ' + (pkg === p.id ? 'chosen' : '')} key={p.id}>
                 <div className="ticket-top">
-                  <span className="mono">ПАКЕТ {i ? '02' : '01'} / 02</span>
+                  <span className="mono saving">Выгода {money(p.regularPrice - p.price)}</span>
                   <motion.button
                     type="button"
                     className="ticket-state"
@@ -345,7 +364,7 @@ export default function App() {
                   </span>
                 </div>
                 <div className="ticket-bottom">
-                  <strong>{money(p.price)}</strong>
+                  <PackagePrice pkg={p} />
                   <a className="pick" href="#inquiry" onClick={() => choose(p.id)}>
                     Обсудить {p.name} <Icon name="up" size={16} />
                   </a>
@@ -359,11 +378,17 @@ export default function App() {
           <aside className="birthday">
             <strong className="discount">−{promotion.discountPercent}%</strong>
             <div>
-              <h3>День рождения? Есть повод.</h3>
+              <h3>Подарок ко дню рождения</h3>
               <p>
-                За 3 дня до дня рождения и 3 дня после. При подтверждении акции LIGHT —{' '}
-                {money(packages[0].price * 0.9)}, HARD — {money(packages[1].price * 0.9)}.
+                Отмечаете в день рождения или в пределах {promotion.daysBefore} дней до
+                и {promotion.daysAfter} дней после? Попросите дополнительную скидку.
+                Условия подтвердим в переписке.
               </p>
+              <div className="birthday-prices">
+                {packages.map((p) => (
+                  <b key={p.id}>{p.name} · {money(birthdayPrice(p))}</b>
+                ))}
+              </div>
             </div>
             <a href="#inquiry" className="outline" onClick={() => setBirthday(true)}>
               Уточнить скидку <Icon name="up" size={16} />

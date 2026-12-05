@@ -180,7 +180,6 @@ header {
 .hero-details {
   align-self: start;
 }
-.location,
 .kicker,
 .mono,
 .switch button,
@@ -193,17 +192,44 @@ header {
   letter-spacing: 0.075em;
   text-transform: uppercase;
 }
-.location,
 .kicker {
   display: flex;
   gap: 9px;
   align-items: center;
 }
-.location {
-  font-size: 11px;
-  letter-spacing: 0.12em;
+.saving {
+  color: var(--red);
+  letter-spacing: 0.04em;
 }
-.location svg {
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.promo-price {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  white-space: nowrap;
+}
+.promo-price s {
+  position: relative;
+  font: 700 17px/1 var(--display);
+  color: #575344;
+  text-decoration: none;
+}
+.promo-price s::after {
+  content: '';
+  position: absolute;
+  inset: 47% -3px auto;
+  height: 2px;
+  border-top: 2px solid var(--red);
+  transform: rotate(-5deg);
+}
+.promo-price strong {
   color: var(--red);
 }
 h1,
@@ -296,7 +322,7 @@ h2 em {
   letter-spacing: -0.05em;
   white-space: nowrap;
 }
-.hero-price span {
+.hero-price > span {
   font: 700 12px/1.2 var(--mono);
   white-space: nowrap;
 }
@@ -852,9 +878,13 @@ h2 em {
   font-weight: 700;
 }
 .ticket-bottom {
+  flex-wrap: wrap;
   position: relative;
   border-top: 1px dashed #807e70;
   padding-block: 18px;
+}
+.ticket-bottom .promo-price s {
+  font-size: clamp(19px, 1.8vw, 24px);
 }
 .ticket-bottom strong {
   font-size: clamp(30px, 3vw, 46px);
@@ -906,6 +936,25 @@ h2 em {
   font-size: 14px;
   max-width: 565px;
   margin-top: 4px;
+}
+.birthday-prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 10px;
+  font: 700 clamp(20px, 1.8vw, 27px)/1.25 var(--display);
+}
+.birthday-prices b {
+  white-space: nowrap;
+}
+.birthday-quote {
+  margin: 0 0 18px;
+  padding-left: 12px;
+  border-left: 3px solid #efaf78;
+}
+.birthday-quote b {
+  white-space: nowrap;
+  color: #efaf78;
 }
 .birthday .outline {
   margin-left: auto;
@@ -1341,9 +1390,6 @@ textarea {
   .hero-title {
     display: block;
   }
-  .location {
-    font-size: 10px;
-  }
   .hero h1 {
     font-size: clamp(34px, 9.8vw, 70px);
     margin: 10px 0 14px;
@@ -1386,9 +1432,7 @@ textarea {
     margin-bottom: 16px;
   }
   .hero-price {
-    align-items: center;
-    flex-direction: row;
-    gap: 10px;
+    gap: 4px;
   }
   .hero-actions {
     margin-top: 16px;
@@ -1568,15 +1612,6 @@ textarea {
     width: 44px;
     height: 44px;
   }
-  .hero-price {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-  .hero-actions {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .fields {
     grid-template-columns: 1fr;
   }
@@ -1677,13 +1712,6 @@ textarea {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-}
-@media (max-width: 760px) {
-  .volume-price .hero-price {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
   }
 }
 @media (max-width: 380px) {
