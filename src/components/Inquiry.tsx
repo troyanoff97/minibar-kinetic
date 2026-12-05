@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { packages, money, birthdayPrice, promotion, type BarPackage } from '../data';
-import { businessContacts } from '../config/business';
-import { Icon, Spark } from './Icons';
+import { whatsAppUrl } from '../config/business';
+import { Icon } from './Icons';
 
 export function Inquiry({
+  quickChat,
   selected,
   choose,
   birthday,
   setBirthday,
 }: {
+  quickChat?: string;
   selected: BarPackage;
   choose: (id: string) => void;
   birthday: boolean;
@@ -17,19 +19,23 @@ export function Inquiry({
 }) {
   const [message, setMessage] = useState(''),
     [feedback, setFeedback] = useState(''),
-    [error, setError] = useState('');
+    [error, setError] = useState<{ field: string; text: string }>();
+  const result = useRef<HTMLDivElement>(null);
   const output = useRef<HTMLTextAreaElement>(null);
   const reduced = useReducedMotion();
   const clear = () => {
     setMessage('');
     setFeedback('');
-    setError('');
+    setError(undefined);
   };
   useEffect(() => {
     clear();
   }, [selected.id, birthday]);
   useEffect(() => {
-    if (message) output.current?.focus();
+    if (message) {
+      output.current?.focus({ preventScroll: true });
+      result.current?.scrollIntoView({ block: 'center' });
+    }
   }, [message]);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,8 +43,10 @@ export function Inquiry({
     const data = new FormData(f);
     const get = (key: string) => String(data.get(key) ?? '').trim();
     const invalid = (field: string, text: string) => {
-      setError(text);
-      (f.elements.namedItem(field) as HTMLElement)?.focus();
+      setError({ field, text });
+      const input = f.elements.namedItem(field) as HTMLElement;
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: 'center' });
     };
     if (!get('date') || !(f.elements.namedItem('date') as HTMLInputElement).validity.valid)
       return invalid('date', 'Укажите дату мероприятия.');
@@ -50,7 +58,7 @@ export function Inquiry({
     )
       return invalid('guests', 'Укажите число гостей целым числом больше нуля.');
     if (!get('place')) return invalid('place', 'Укажите площадку или район мероприятия.');
-    setError('');
+    setError(undefined);
     setFeedback('');
     const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' }).format(
       new Date(get('date') + 'T12:00:00Z'),
@@ -59,10 +67,6 @@ export function Inquiry({
       [
         'Здравствуйте! Хочу обсудить выезд MINI BAR в Алматы.',
         '',
-        'Дата: ' + date,
-        'Повод: ' + get('occasion'),
-        'Гостей: ' + get('guests'),
-        'Площадка: ' + get('place'),
         'Пакет: ' +
           selected.name +
           ' — ' +
@@ -76,6 +80,10 @@ export function Inquiry({
           ? 'Подскажите, смогу ли я получить цену ' + money(birthdayPrice(selected)) +
             ' с учётом скидки ко дню рождения?'
           : '',
+        'Дата: ' + date,
+        'Повод: ' + get('occasion'),
+        'Гостей: ' + get('guests'),
+        'Площадка: ' + get('place'),
         get('comment') ? 'Комментарий: ' + get('comment') : '',
         'Подскажите, свободна ли дата и какие условия выезда?',
       ]
@@ -93,34 +101,42 @@ export function Inquiry({
       setFeedback('Текст выделен. Выберите «Копировать» в меню или нажмите Ctrl+C (⌘C на Mac).');
     }
   }
-  const digits = businessContacts.whatsapp?.replace(/\D/g, '') ?? '';
-  const hasWhatsApp = /^[1-9]\d{6,14}$/.test(digits);
+  const fieldProps = (name: string) => ({
+    name,
+    'aria-invalid': error?.field === name,
+    'aria-describedby': error?.field === name ? 'inquiry-error' : undefined,
+  });
+  const fieldError = (name: string) =>
+    error?.field === name && (
+      <span id="inquiry-error" className="error" role="alert">{error.text}</span>
+    );
+  const chat = message && whatsAppUrl(message);
   return (
     <section id="inquiry" className="inquiry band">
       <div className="wrap form-grid">
         <div className="form-intro">
-          <span className="kicker">
-            <Spark /> Запрос на мероприятие
-          </span>
-          <h2>
-            Где <br />
-            <em>встречаемся?</em>
-          </h2>
+          <h2>Заказать <em>бар</em></h2>
           <p>
-            Выберите пакет по акции и расскажите, где и когда собираетесь. Мы подготовим
-            сообщение{hasWhatsApp ? ' для WhatsApp' : ''} с ценой и деталями вечера.
+            Заполните форму, проверьте сообщение и{' '}
+            {quickChat ? 'отправьте его в WhatsApp' : 'скопируйте его для переписки'}.
+            Дату и условия аренды подтвердим в чате.
           </p>
-          <p className="form-note">Дату и условия выезда команда подтвердит в переписке.</p>
+          {quickChat && (
+            <a className="text-link" href={quickChat} target="_blank" rel="noreferrer">
+              В WhatsApp без формы <Icon name="up" size={16} />
+            </a>
+          )}
         </div>
         <form noValidate onChange={clear} onSubmit={submit}>
           <div className="fields">
             <label>
               Дата мероприятия
-              <input type="date" name="date" required />
+              <input type="date" {...fieldProps('date')} required />
+              {fieldError('date')}
             </label>
             <label>
               Повод
-              <select name="occasion" defaultValue="" required>
+              <select {...fieldProps('occasion')} defaultValue="" required>
                 <option disabled value="">
                   Выберите повод
                 </option>
@@ -135,18 +151,20 @@ export function Inquiry({
                   <option key={x}>{x}</option>
                 ))}
               </select>
+              {fieldError('occasion')}
             </label>
             <label>
-              Примерное число гостей
+              Число гостей
               <input
                 type="number"
-                name="guests"
+                {...fieldProps('guests')}
                 min="1"
                 step="1"
                 inputMode="numeric"
                 placeholder="Например, 25"
                 required
               />
+              {fieldError('guests')}
             </label>
             <label>
               Пакет
@@ -160,7 +178,8 @@ export function Inquiry({
             </label>
             <label className="wide">
               Площадка или район
-              <input name="place" required maxLength={200} placeholder="Где пройдёт вечер?" />
+              <input {...fieldProps('place')} required maxLength={200} placeholder="Где пройдёт вечер?" />
+              {fieldError('place')}
             </label>
             <label className="wide">
               Комментарий <small>по желанию</small>
@@ -181,47 +200,40 @@ export function Inquiry({
               <b>{money(birthdayPrice(selected))}</b>.
             </p>
           )}
-          {error && (
-            <p role="alert" className="error">
-              {error}
-            </p>
+          {!message && (
+            <motion.button
+              whileTap={{ scale: reduced ? 1 : 0.985 }}
+              className="btn light"
+              type="submit"
+            >
+              Подготовить сообщение <Icon name="arrow" />
+            </motion.button>
           )}
-          <motion.button
-            whileTap={{ scale: reduced ? 1 : 0.985 }}
-            className="btn light"
-            type="submit"
-          >
-            Подготовить сообщение <Icon name="arrow" />
-          </motion.button>
           {message && (
             <motion.div
+              ref={result}
               className="result"
-              initial={reduced ? false : { height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
+              initial={reduced ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.24 }}
             >
               <label>
                 Ваше сообщение
-                <textarea ref={output} value={message} readOnly rows={9} />
+                <textarea ref={output} value={message} readOnly rows={12} />
               </label>
               <p>
-                {hasWhatsApp
+                {chat
                   ? 'Проверьте детали. Откройте WhatsApp и нажмите «Отправить» в чате.'
                   : 'Проверьте детали и скопируйте текст для переписки.'}
               </p>
               <div className="result-actions">
-                {hasWhatsApp && (
-                  <a
-                    className="btn light"
-                    href={'https://wa.me/' + digits + '?text=' + encodeURIComponent(message)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                {chat && (
+                  <a className="btn light" href={chat} target="_blank" rel="noreferrer">
                     Открыть WhatsApp <Icon name="up" />
                   </a>
                 )}
                 <button
-                  className={hasWhatsApp ? 'outline' : 'btn light'}
+                  className={chat ? 'outline' : 'btn light'}
                   type="button"
                   onClick={copy}
                 >

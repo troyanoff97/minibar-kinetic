@@ -20,7 +20,7 @@ import { Icon, Logo, Spark } from './components/Icons';
 import { VolumeGlass } from './components/VolumeGlass';
 import { HeroStage } from './components/HeroStage';
 import { Inquiry } from './components/Inquiry';
-import { developerCredit } from './config/business';
+import { developerCredit, whatsAppUrl } from './config/business';
 
 const nav = [
   ['packages', 'Пакеты и акции'],
@@ -41,7 +41,7 @@ function PackagePrice({ pkg }: { pkg: BarPackage }) {
   );
 }
 
-function Header() {
+function Header({ quickChat }: { quickChat?: string }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -55,9 +55,13 @@ function Header() {
             </a>
           ))}
         </nav>
-        <a className="head-cta" href="#inquiry">
-          Обсудить дату <Icon name="up" size={16} />
-        </a>
+        {quickChat ? (
+          <a className="head-cta" href={quickChat} target="_blank" rel="noreferrer">
+            В WhatsApp <Icon name="up" size={16} />
+          </a>
+        ) : (
+          <a className="head-cta" href="#inquiry">Заказать бар</a>
+        )}
         <button
           ref={trigger}
           className="menu-button"
@@ -218,6 +222,10 @@ export default function App() {
   const selected = packages.find((p) => p.id === pkg) ?? packages[0];
   const [birthday, setBirthday] = useState(false),
     [mobileCTA, setMobileCTA] = useState(false);
+  const quickChat = whatsAppUrl(
+    `Здравствуйте! Хочу заказать MINI BAR в Алматы. Интересует пакет ${selected.name} за ${money(selected.price)}.` +
+      (birthday ? ' Можно ли получить скидку ко дню рождения?' : ' Подскажите условия выезда.'),
+  );
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
@@ -254,7 +262,7 @@ export default function App() {
       <a className="skip" href="#main">
         К содержанию
       </a>
-      <Header />
+      <Header quickChat={quickChat} />
       <main id="main">
         <section className="hero wrap" id="hero">
           <div className="hero-title">
@@ -267,7 +275,6 @@ export default function App() {
               <em>в Алматы</em>
             </h1>
           </div>
-          <HeroStage />
           <div className="hero-details">
             <p className="slogan">Маленький бар. Большой повод.</p>
             <p className="intro-copy">
@@ -286,20 +293,21 @@ export default function App() {
                 <div className="hero-price" aria-live="polite" aria-atomic="true">
                   <PackagePrice pkg={selected} />
                   <span>
-                    {selected.beerLitres} л <b>·</b> {selected.hours} ч
+                    {selected.beerLitres} л <b>·</b> {selected.hours} часа
                   </span>
                 </div>
               </div>
             </div>
             <div className="hero-actions">
               <a href="#inquiry" className="btn red">
-                Уточнить дату <Icon name="up" size={17} />
+                Заказать бар <Icon name="down" size={17} />
               </a>
               <a href="#packages" className="text-link">
                 Пакеты и акции <Icon name="down" size={15} />
               </a>
             </div>
           </div>
+          <HeroStage />
         </section>
         <div className="occasions">
           <div className="wrap">
@@ -366,7 +374,7 @@ export default function App() {
                 <div className="ticket-bottom">
                   <PackagePrice pkg={p} />
                   <a className="pick" href="#inquiry" onClick={() => choose(p.id)}>
-                    Обсудить {p.name} <Icon name="up" size={16} />
+                    Заказать {p.name} <Icon name="down" size={16} />
                   </a>
                 </div>
               </article>
@@ -508,6 +516,7 @@ export default function App() {
         </section>
         <FAQ />
         <Inquiry
+          quickChat={quickChat}
           selected={selected}
           choose={choose}
           birthday={birthday}
@@ -540,7 +549,7 @@ export default function App() {
             <b>{money(selected.price)}</b>
           </div>
           <a className="btn red" href="#inquiry">
-            Обсудить дату <Icon name="up" size={15} />
+            Заказать бар <Icon name="down" size={15} />
           </a>
         </div>
       )}

@@ -177,6 +177,11 @@ header {
 .hero-title {
   align-self: end;
 }
+.hero-title .saving {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+}
 .hero-details {
   align-self: start;
 }
@@ -323,7 +328,9 @@ h2 em {
   white-space: nowrap;
 }
 .hero-price > span {
-  font: 700 12px/1.2 var(--mono);
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
   white-space: nowrap;
 }
 .hero-price b {
@@ -1187,16 +1194,12 @@ h2 em {
   color: var(--paper);
 }
 .inquiry em,
-.inquiry .spark {
+.form-intro .text-link {
   color: #efaf78;
 }
 .form-intro p {
   max-width: 335px;
   margin-top: 22px;
-}
-.form-note {
-  font-size: 13px;
-  color: #d1d1bd;
 }
 .fields {
   display: grid;
@@ -1257,13 +1260,17 @@ textarea {
 .error {
   font-weight: 700;
   color: #ffd5a8;
-  margin: 0 0 16px;
+  display: block;
+  margin-top: 6px;
 }
-.result {
-  overflow: hidden;
+.fields [aria-invalid='true'] {
+  border: 2px solid #efaf78;
 }
 .result label {
   margin: 26px 0 12px;
+}
+.result textarea {
+  max-height: 42svh;
 }
 .result p {
   padding: 8px 0;
@@ -1407,7 +1414,8 @@ textarea {
   }
   .poster {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
+    margin-top: 20px;
   }
   .art {
     aspect-ratio: 1.42;
@@ -1424,9 +1432,6 @@ textarea {
   }
   .arrow-set {
     gap: 4px;
-  }
-  .hero-details {
-    margin-top: 9px;
   }
   .intro-copy {
     margin-bottom: 16px;
@@ -1551,11 +1556,9 @@ textarea {
   .steps h3 {
     margin: 0 0 6px;
   }
-  .form-intro h2 br,
   .faq h2 br {
     display: none;
   }
-  .form-intro h2 br:after,
   .faq h2 br:after {
     content: ' ';
   }
@@ -1590,6 +1593,19 @@ textarea {
   }
   .mobile-cta .btn {
     min-height: 44px;
+  }
+  .inquiry {
+    padding-block: 36px;
+  }
+  .form-intro p {
+    margin-top: 12px;
+  }
+  .fields select {
+    padding-inline: 6px;
+  }
+  .inquiry button[type='submit'],
+  .result-actions > * {
+    width: 100%;
   }
   .fields {
     gap: 12px;
@@ -1638,17 +1654,6 @@ textarea {
   }
   .birthday {
     padding: 18px;
-  }
-}
-/* Put the offer above the poster when a portrait screen cannot fit both. */
-@media (max-width: 760px) and (orientation: portrait) and (max-height: calc(100vw + 420px)) {
-  .hero-details {
-    grid-row: 2;
-    margin-top: 0;
-  }
-  .poster {
-    grid-row: 3;
-    margin-top: 18px;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 550px) {

@@ -13,6 +13,12 @@ export const businessContacts: BusinessContacts = {
   email: null,
 };
 
+export function whatsAppUrl(message: string) {
+  const digits = businessContacts.whatsapp?.replace(/\D/g, '') ?? '';
+  if (!/^[1-9]\d{6,14}$/.test(digits)) return undefined;
+  return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message);
+}
+
 /** Developer credit is maintained independently of the inquiry number. */
 export const developerCredit = {
   name: 'Даниил Троянов',
